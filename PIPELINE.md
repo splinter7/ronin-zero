@@ -50,3 +50,11 @@ Frontend Design is the builder. Impeccable is the critic. Do not ask both to des
 Do not regenerate the design system for each screen. Page-specific deviations go in `design-system/<project>/pages/`, and only when that screen truly differs from the master.
 
 Test important interactions while building. Run the full guidelines audit and browser pass after polish, then fix and retest.
+
+Not every change needs every phase. The skill sorts each change into one of three tiers, and the agent has to say which tier it is using:
+
+- **Full:** a new screen, a new section or a structural change. Phases 02 to 05 run.
+- **Code:** a code or CSS change to an existing screen. The edit, an audit of only what changed, and the full browser suite.
+- **Media:** swapping images, video or copy. A visual check and the full browser suite.
+
+The full browser suite runs every time.

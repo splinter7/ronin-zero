@@ -1,6 +1,6 @@
 # Agent instructions
 
-When the task builds or changes a web interface, follow the `ui-pipeline` skill in full: [`.claude/skills/ui-pipeline/SKILL.md`](.claude/skills/ui-pipeline/SKILL.md) in Claude Code, [`.cursor/skills/ui-pipeline/SKILL.md`](.cursor/skills/ui-pipeline/SKILL.md) in Cursor. Read `contracts.md` next to it before writing a phase’s output.
+When the task builds or changes a web interface, follow the `ui-pipeline` skill in full: [`.claude/skills/ui-pipeline/SKILL.md`](.claude/skills/ui-pipeline/SKILL.md) in Claude Code, [`.cursor/skills/ui-pipeline/SKILL.md`](.cursor/skills/ui-pipeline/SKILL.md) in Cursor. Read `contracts.md` next to it before writing a phase’s output. Not every change runs every phase: the skill’s “Match the pass to the change” tiers (Full, Code, Media) decide which phases run, and the tier must be stated.
 
 `PRODUCT.md` holds audience, purpose, and constraints. `DESIGN.md` holds the visual language. Once `DESIGN.md` has `status: established`, treat it as the source of truth. Do not invent a new palette, type system, or component convention for a new screen.
 
