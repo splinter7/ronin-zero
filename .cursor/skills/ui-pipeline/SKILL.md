@@ -19,6 +19,7 @@ Copy this into the task and keep it current:
 
 ```
 UI pipeline:
+- [ ] Tier chosen and stated: Full, Code, or Media (see “Match the pass to the change”)
 - [ ] 01 Design strategy — only if DESIGN.md is missing or status is seed, or the user asked to change the system
 - [ ] 02 Build — Frontend Design implements from DESIGN.md
 - [ ] 03 Refine — Impeccable critiques and polishes; it does not redesign
@@ -26,6 +27,21 @@ UI pipeline:
 - [ ] 05 Verify — Webapp Testing runs the real flows
 - [ ] Fix and retest — behavior returns to 02, visual polish returns to 03, then 04 and 05 rerun
 ```
+
+## Match the pass to the change
+
+Pick a tier before you start, and name it in your first update to the user. If a change fits more than one tier, use the higher one. A lighter pass is allowed only when you say so. Never skip a phase silently.
+
+| Tier | The change | Phases to run |
+| --- | --- | --- |
+| Full | A new screen or section, a change to page structure, or a change the design system has to absorb (new tokens or components in `DESIGN.md`) | 02 → 05 in full, with the full Impeccable critique and detector. 01 still runs only under the conditions in phase 01 below |
+| Code | A code or CSS change to an existing screen: behavior, spacing, motion, component states | The edit in 02 (behavior) or 03 (visual polish). Then 04 on the changed code only. Then 05 with the full suite. No full critique. Run the Impeccable detector only if the markup changed |
+| Media | A swap of images, video or copy with no code change | A visual check of the affected screen at desktop and mobile widths, then 05 with the full suite. No audit. If the swap changes dimensions or aspect ratio, or how text reads over the media, use the Code tier |
+
+These apply in every tier:
+
+- Phase 05 runs the full suite, not only the flow that changed. Regressions show up elsewhere.
+- A blocking accessibility failure or a console error on a primary flow means the work is not done.
 
 ## Skills
 
@@ -97,6 +113,6 @@ Write the report from [contracts.md](contracts.md).
 
 Phases 01 and 02 plan and build. Phase 03 refines. Phases 04 and 05 audit and test.
 
-When 04 or 05 find issues, fix them and retest. Send broken behavior and markup to phase 02. Send hierarchy, spacing, type, and clutter to phase 03. Then rerun 04 and 05 on the screens that changed.
+When 04 or 05 find issues, fix them and retest. Send broken behavior and markup to phase 02. Send hierarchy, spacing, type, and clutter to phase 03. Then rerun 04 and 05 on the screens that changed, at the tier the fix falls into.
 
 Do not start a new design system during a fix. Stop after two fix cycles and report anything still open. A blocking accessibility failure or a console error on a primary flow means the work is not done.

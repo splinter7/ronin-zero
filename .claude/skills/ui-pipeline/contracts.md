@@ -2,6 +2,10 @@
 
 Write these into the conversation. Do not create extra markdown docs in the product repo unless the user asks.
 
+## Every run
+
+Start with the tier (Full, Code, or Media) and the phases it runs. If the tier skips a phase, name the phase and give the reason in one line.
+
 ## 01 — Design brief
 
 Confirm `DESIGN.md` now has `status: established` and covers overview, colors, typography, layout, components, and do’s and don’ts. In the conversation, name:
