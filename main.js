@@ -357,13 +357,55 @@
   const lbCount = lightbox.querySelector("[data-lightbox-count]");
   let index = 0;
 
-  const show = (next) => {
-    index = (next + scenes.length) % scenes.length;
-    const scene = scenes[index];
+  // Moving between scenes: the old frame slides out a little, the new one is
+  // decoded off-screen first, then slides in from the other side. The caption
+  // and count update at once so the state is never behind the input.
+  let swapToken = 0;
+  const preloaded = new Set();
+  const preload = (i) => {
+    const { src } = scenes[(i + scenes.length) % scenes.length];
+    if (preloaded.has(src)) return;
+    preloaded.add(src);
+    new Image().src = src;
+  };
+
+  const swapImage = async (scene, dir) => {
+    const token = ++swapToken;
+    const incoming = new Image();
+    incoming.src = scene.src;
+    const decoded = incoming.decode().catch(() => {});
+    lbImg.getAnimations().forEach((a) => a.cancel());
+    const out = lbImg.animate(
+      [{ opacity: getComputedStyle(lbImg).opacity, transform: "none" },
+       { opacity: 0, transform: `translateX(${-dir * 20}px)` }],
+      { duration: 160, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" }
+    );
+    await Promise.all([out.finished.catch(() => {}), decoded]);
+    if (token !== swapToken) return;
     lbImg.src = scene.src;
     lbImg.alt = scene.alt;
+    lbImg.animate(
+      [{ opacity: 0, transform: `translateX(${dir * 20}px)` }, { opacity: 1, transform: "none" }],
+      { duration: 380, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+    );
+    out.cancel();
+  };
+
+  const show = (next, dir = 0) => {
+    index = (next + scenes.length) % scenes.length;
+    const scene = scenes[index];
     lbCaption.textContent = scene.caption;
     lbCount.textContent = `${index + 1} of ${scenes.length}`;
+    if (dir === 0 || reduceMotion.matches || !lightbox.open) {
+      swapToken++;
+      lbImg.getAnimations().forEach((a) => a.cancel());
+      lbImg.src = scene.src;
+      lbImg.alt = scene.alt;
+    } else {
+      swapImage(scene, dir);
+    }
+    preload(index + 1);
+    preload(index - 1);
   };
 
   tiles.forEach((tile) => {
@@ -374,12 +416,12 @@
     });
   });
 
-  lightbox.querySelector("[data-lightbox-prev]").addEventListener("click", () => show(index - 1));
-  lightbox.querySelector("[data-lightbox-next]").addEventListener("click", () => show(index + 1));
+  lightbox.querySelector("[data-lightbox-prev]").addEventListener("click", () => show(index - 1, -1));
+  lightbox.querySelector("[data-lightbox-next]").addEventListener("click", () => show(index + 1, 1));
   lightbox.querySelector("[data-lightbox-close]").addEventListener("click", () => closeDialog(lightbox));
   lightbox.addEventListener("keydown", (event) => {
-    if (event.key === "ArrowLeft") { event.preventDefault(); show(index - 1); }
-    if (event.key === "ArrowRight") { event.preventDefault(); show(index + 1); }
+    if (event.key === "ArrowLeft") { event.preventDefault(); show(index - 1, -1); }
+    if (event.key === "ArrowRight") { event.preventDefault(); show(index + 1, 1); }
   });
   lightbox.querySelector(".lightbox__figure").addEventListener("click", (event) => event.stopPropagation());
   onDialogClose(lightbox);
@@ -390,7 +432,7 @@
   lightbox.addEventListener("touchend", (event) => {
     if (touchX === null) return;
     const dx = event.changedTouches[0].clientX - touchX;
-    if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1));
+    if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
     touchX = null;
   });
 

@@ -123,6 +123,13 @@ def gallery_flow(pg, vp):
     check("Prev button wraps 1 -> 5", vp, state()["count"] == "5 of 5", state()["count"])
     pg.locator("[data-lightbox-next]").click(); pg.wait_for_timeout(200)
     check("Next button wraps 5 -> 1", vp, state()["count"] == "1 of 5")
+    # Smooth swap: after rapid presses the image settles on the last scene, fully visible, nothing left animating
+    for _ in range(3): pg.keyboard.press("ArrowRight")
+    pg.wait_for_function("() => { const im = document.querySelector('#lightbox img'); return im.getAnimations().length === 0 && im.getAttribute('src').includes('mist'); }", timeout=5000)
+    sw = pg.evaluate("""(() => { const im=document.querySelector('#lightbox img'); const cs=getComputedStyle(im);
+        return {src: im.getAttribute('src'), want: document.querySelectorAll('[data-gallery] .tile__btn img')[3].getAttribute('src'),
+                op: cs.opacity, anims: im.getAnimations().length} })()""")
+    check("Lightbox swap settles on the last scene, fully visible", vp, sw["src"] == sw["want"] and sw["op"] == "1" and sw["anims"] == 0, str(sw))
     pg.keyboard.press("Escape"); pg.wait_for_timeout(500)
     fidx = pg.evaluate("document.activeElement.dataset.index")
     check("Escape closes lightbox, focus returns to tile", vp, not state()["open"] and fidx == "1", f"focus idx={fidx}")
