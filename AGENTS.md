@@ -13,3 +13,5 @@ Phase ownership:
 5. **Webapp Testing** exercises the running app in a browser. Failures go back to phase 02 for behavior and phase 03 for visual polish, then 04 and 05 run again on what changed.
 
 If one of the five skills is not installed, stop and give the install command from `PIPELINE.md`. Do not replace a missing phase with an improvised redesign.
+
+In this project, phase 05's full suite is `python tests/verify.py`. It builds the site as Vercel does, serves it with the production headers, and runs every browser check. Use it rather than writing a one-off script. When a change adds behavior, add checks for it to that file in the same change.
