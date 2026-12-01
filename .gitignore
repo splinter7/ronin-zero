@@ -5,3 +5,5 @@ node_modules/
 *.pem
 dist/
 .pipeline/
+__pycache__/
+*.pyc
