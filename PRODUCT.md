@@ -23,7 +23,7 @@ The web, as a single static page. It has to work from a 360px phone up to a 2560
 
 ## Constraints
 
-- The provided key art sets the palette. The hero is a short animated loop of it, served as `assets/video/hero-loop.webm` with `hero-loop.mp4` as a fallback (1664×816, 4.5 seconds, cropped from the 1664×928 letterboxed master `assets/video/hero-final.mkv`, with its loop point cross-faded; `DESIGN.md` has the encode settings). A full-resolution still of the key art is kept in `assets/img/hero.webp`.
+- The provided key art sets the palette. The hero is a short animated loop of it, served as `assets/video/hero-loop.webm` with `hero-loop.mp4` as a fallback (1664×816, 5 seconds, cropped from the 1664×928 letterboxed master `assets/video/hero-final.mkv`, with its loop point cross-faded; `DESIGN.md` has the encode settings). A full-resolution still of the key art is kept in `assets/img/hero.webp`.
 - The page has five sections: hero, introduction, three features, gallery and footer. Nothing more.
 - The trailer is a placeholder. The modal must work, but no real video exists.
 - All content is local or static. Fonts are self-hosted.
