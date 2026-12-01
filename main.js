@@ -5,6 +5,85 @@
   root.classList.add("js");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  /* ---------- Preloader ---------- */
+  // Real progress, not a timer: each milestone the hero needs moves the bar.
+  // The counter eases toward the true value and never runs ahead of it.
+  // Capped at 5s so a slow video never holds the page hostage.
+  (() => {
+    const preloader = document.querySelector("[data-preloader]");
+    const reveal = () => {
+      root.classList.remove("is-loading");
+      root.classList.add("is-ready"); // starts the hero intro (styles.css)
+    };
+    if (!preloader) { reveal(); return; }
+
+    // Reduced motion: no loader, no intro; show the page at once.
+    if (reduceMotion.matches) { preloader.remove(); reveal(); return; }
+
+    const fill = preloader.querySelector("[data-preloader-fill]");
+    const count = preloader.querySelector("[data-preloader-count]");
+    // Everything behind the loader, including the skip link, is out of reach until it lifts
+    const regions = document.querySelectorAll(".skip-link, header, main, footer");
+    regions.forEach((el) => { el.inert = true; });
+    document.body.classList.add("is-preloading");
+
+    const video = document.querySelector("[data-hero-video]");
+    const saveData = navigator.connection && navigator.connection.saveData;
+    const settle = (target, events) => new Promise((resolve) => {
+      events.forEach((name) => target.addEventListener(name, resolve, { once: true }));
+    });
+
+    const milestones = [
+      document.fonts ? document.fonts.ready : Promise.resolve(),
+      new Promise((resolve) => {
+        const poster = new Image();
+        poster.onload = poster.onerror = resolve;
+        poster.src = video.getAttribute("poster");
+      }),
+      // The loop only loads when it will autoplay (see the hero video block)
+      saveData || video.readyState >= 3
+        ? Promise.resolve()
+        : Promise.race([settle(video, ["canplay", "error"]), settle(video.querySelector("source:last-of-type"), ["error"])]),
+      document.readyState === "complete" ? Promise.resolve() : settle(window, ["load"]),
+    ];
+
+    let done = 0;
+    let target = 0;
+    let shown = 0;
+    let finished = false;
+    const started = performance.now();
+    milestones.forEach((p) => p.then(() => { done += 1; target = done / milestones.length; }));
+    const cap = setTimeout(() => { target = 1; }, 5000);
+
+    const finish = (instant) => {
+      finished = true;
+      clearTimeout(cap);
+      regions.forEach((el) => { el.inert = false; });
+      document.body.classList.remove("is-preloading");
+      preloader.setAttribute("aria-valuenow", "100");
+      preloader.classList.add("is-done");
+      reveal();
+      setTimeout(() => preloader.remove(), instant ? 0 : 700);
+    };
+
+    const tick = () => {
+      if (finished) return;
+      // Everything was cached: skip the count-up entirely.
+      if (target === 1 && performance.now() - started < 200) { finish(true); return; }
+      shown += Math.max((target - shown) * 0.16, target > shown ? 0.004 : 0);
+      shown = Math.min(shown, target);
+      const pct = Math.round(shown * 100);
+      fill.style.transform = `scaleX(${shown})`;
+      count.textContent = String(pct).padStart(3, "0");
+      // Screen readers get 10% steps, not a value change every frame
+      const step = Math.floor(pct / 10) * 10;
+      if (String(step) !== preloader.getAttribute("aria-valuenow")) preloader.setAttribute("aria-valuenow", String(step));
+      if (shown >= 1) { setTimeout(() => finish(false), 180); return; }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  })();
+
   /* ---------- Nav: solid on scroll ---------- */
   const nav = document.querySelector("[data-nav]");
   const setNavState = () => nav.classList.toggle("is-solid", window.scrollY > 40);
@@ -35,6 +114,11 @@
   menu.addEventListener("click", (event) => {
     if (event.target.closest("a, button") && nav.classList.contains("is-open")) setMenu(false);
   }, true);
+
+  // The logo links back to the top, so it closes the menu too
+  nav.querySelector(".nav__brand").addEventListener("click", () => {
+    if (nav.classList.contains("is-open")) setMenu(false);
+  });
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && nav.classList.contains("is-open")) setMenu(false, { focusToggle: true });
@@ -67,6 +151,26 @@
     });
   };
 
+  // On desktop, links to #story (the nav link and the hero button) center the
+  // story content in the space under the nav instead of pinning its heading
+  // to the top. The gap under the nav never drops below --s6, so a tall
+  // story still lands as before.
+  const storyGrid = document.querySelector(".story__grid");
+  if (storyGrid) document.querySelectorAll('a[href="#story"]').forEach((storyLink) => {
+    storyLink.addEventListener("click", (event) => {
+      if (mobileQuery.matches) return;
+      event.preventDefault();
+      const navH = nav.getBoundingClientRect().height;
+      const minGap = 64; // --s6
+      const box = storyGrid.getBoundingClientRect();
+      const room = window.innerHeight - navH;
+      const gap = Math.max(minGap, (room - box.height) / 2);
+      const top = window.scrollY + box.top - navH - gap;
+      if (location.hash !== "#story") history.pushState(null, "", "#story");
+      window.scrollTo({ top, behavior: reduceMotion.matches ? "auto" : "smooth" });
+    });
+  });
+
   const updateCurrent = () => {
     const probe = window.innerHeight * 0.35;
     const tops = sections.map((section) => section.getBoundingClientRect().top);
@@ -88,6 +192,7 @@
   const saveData = navigator.connection && navigator.connection.saveData;
   let userPaused = false;
   let heroVisible = true;
+  let heroCovered = false; // a dialog is open over the hero
 
   const syncToggle = () => {
     const paused = heroVideo.paused;
@@ -96,7 +201,7 @@
   };
 
   const playHero = () => {
-    if (userPaused || !heroVisible) return;
+    if (userPaused || !heroVisible || heroCovered) return;
     heroVideo.play().then(syncToggle).catch(() => { /* Autoplay blocked: the poster frame stays. */ });
   };
 
@@ -151,18 +256,55 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   updateCurrent();
 
+  // Nobody can see the loop behind an open dialog, so stop decoding it. On
+  // slower devices it would otherwise compete with the trailer and the
+  // dialog transitions.
+  const coverHero = (covered) => {
+    heroCovered = covered;
+    if (saveData) return;
+    if (covered) heroVideo.pause();
+    else playHero();
+  };
+
   /* ---------- Dialog helpers ---------- */
   let lastTrigger = null;
 
   const openDialog = (dialog, trigger) => {
     lastTrigger = trigger || document.activeElement;
     dialog.showModal();
+    coverHero(true);
     document.body.classList.add("is-locked");
   };
 
+  // Play the exit animation, then close. Escape, the close buttons and backdrop
+  // clicks all come through here. Reduced motion closes at once.
+  const closeDialog = (dialog) => {
+    if (!dialog.open || dialog.classList.contains("is-closing")) return;
+    if (reduceMotion.matches) { dialog.close(); return; }
+    dialog.classList.add("is-closing");
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      dialog.removeEventListener("animationend", onEnd);
+      dialog.classList.remove("is-closing");
+      dialog.close();
+    };
+    // The backdrop's animation also reports here; wait for the dialog's own
+    const onEnd = (event) => { if (event.target === dialog && !event.pseudoElement) finish(); };
+    dialog.addEventListener("animationend", onEnd);
+    setTimeout(finish, 400); // fallback if animationend never fires
+  };
+
   const onDialogClose = (dialog, after) => {
+    // Escape: run the exit animation instead of the instant native close
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      closeDialog(dialog);
+    });
     dialog.addEventListener("close", () => {
       document.body.classList.remove("is-locked");
+      coverHero(false);
       after?.();
       // A trigger inside the closed mobile menu is hidden; return focus to the toggle
       const target = lastTrigger && lastTrigger.checkVisibility?.({ visibilityProperty: true }) === false ? toggle : lastTrigger;
@@ -170,7 +312,7 @@
     });
     // Click on the backdrop (the dialog element itself) closes it
     dialog.addEventListener("click", (event) => {
-      if (event.target === dialog) dialog.close();
+      if (event.target === dialog) closeDialog(dialog);
     });
   };
 
@@ -194,7 +336,7 @@
     });
   });
 
-  trailer.querySelector("[data-trailer-close]").addEventListener("click", () => trailer.close());
+  trailer.querySelector("[data-trailer-close]").addEventListener("click", () => closeDialog(trailer));
   onDialogClose(trailer, () => {
     video.pause();
     video.currentTime = 0;
@@ -234,7 +376,7 @@
 
   lightbox.querySelector("[data-lightbox-prev]").addEventListener("click", () => show(index - 1));
   lightbox.querySelector("[data-lightbox-next]").addEventListener("click", () => show(index + 1));
-  lightbox.querySelector("[data-lightbox-close]").addEventListener("click", () => lightbox.close());
+  lightbox.querySelector("[data-lightbox-close]").addEventListener("click", () => closeDialog(lightbox));
   lightbox.addEventListener("keydown", (event) => {
     if (event.key === "ArrowLeft") { event.preventDefault(); show(index - 1); }
     if (event.key === "ArrowRight") { event.preventDefault(); show(index + 1); }

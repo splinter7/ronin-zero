@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="is-loading">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,9 +11,21 @@
   <link rel="preload" href="assets/img/hero-poster.webp" as="image" type="image/webp" fetchpriority="high">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050507'/%3E%3Cpath d='M5 26 27 6' stroke='%23E11D48' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
+  <noscript><link rel="stylesheet" href="assets/noscript.css"></noscript>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="preloader" role="progressbar" aria-label="Loading Ronin Zero" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-preloader>
+    <div class="preloader__inner" aria-hidden="true">
+      <span class="preloader__count" data-preloader-count>000</span>
+      <div class="preloader__bar"><span class="preloader__fill" data-preloader-fill></span></div>
+      <p class="preloader__label">
+        <svg class="preloader__mark" viewBox="0 0 32 32"><path d="M5 26 27 6"/></svg>
+        Entering Kurogane
+      </p>
+    </div>
+  </div>
 
   <header class="nav" data-nav>
     <div class="nav__inner">
@@ -44,7 +56,7 @@
     <!-- Hero -->
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="hero__media" data-parallax>
-        <video class="hero__video" muted loop playsinline preload="none" poster="assets/img/hero-poster.webp" width="832" height="408" aria-hidden="true" data-hero-video>
+        <video class="hero__video" muted loop playsinline preload="none" poster="assets/img/hero-poster.webp" width="1664" height="816" aria-hidden="true" data-hero-video>
           <source src="assets/video/hero-loop.webm" type="video/webm">
           <source src="assets/video/hero-loop.mp4" type="video/mp4">
         </video>
@@ -65,14 +77,15 @@
           </button>
           <a class="btn btn--ghost" href="#story">Enter Kurogane</a>
         </div>
-        <p class="hero__meta">Single-player action, coming 2027 to PC and console.</p>
+        <div class="hero__foot">
+          <p class="hero__meta">Single-player action, coming 2027 to PC and console.</p>
+          <button class="icon-btn hero__motion" type="button" data-state="playing" hidden data-hero-toggle>
+            <span class="visually-hidden">Pause background video</span>
+            <svg class="hero__motion-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+            <svg class="hero__motion-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>
+          </button>
+        </div>
       </div>
-
-      <button class="icon-btn hero__motion" type="button" data-state="playing" hidden data-hero-toggle>
-        <span class="visually-hidden">Pause background video</span>
-        <svg class="hero__motion-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
-        <svg class="hero__motion-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>
-      </button>
     </section>
 
     <!-- Introduction -->

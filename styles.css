@@ -28,6 +28,8 @@
   --nav-h: 72px;
 
   --ease-out: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
   --clip: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
 }
 
@@ -190,6 +192,77 @@ p { text-wrap: pretty; }
 .icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; }
 .icon-btn:hover { border-color: var(--ember); background: rgba(225, 29, 72, 0.12); }
 
+/* ---------- Preloader ---------- */
+
+/* Covers the page from first paint until the hero's assets are ready (or 5s
+   pass). If the script never runs, the fail-safe animation clears it after 8s;
+   without JavaScript, assets/noscript.css hides it outright. */
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 150; /* above the nav, below the skip link */
+  display: flex;
+  align-items: flex-end;
+  background: var(--void);
+  animation: preloader-failsafe 0.6s ease 8s forwards;
+  transition: opacity 0.6s var(--ease-settle), visibility 0s linear 0.6s;
+}
+.preloader.is-done { opacity: 0; visibility: hidden; animation: none; }
+
+.preloader__inner {
+  width: 100%;
+  max-width: var(--max);
+  margin-inline: auto;
+  padding: 0 var(--gutter) clamp(var(--s6), 12vh, var(--s7));
+  transition: transform 0.6s var(--ease-settle);
+}
+.preloader.is-done .preloader__inner { transform: translateY(-16px); }
+
+.preloader__count {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(5rem, 15vw, 12rem);
+  line-height: 0.8;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+  color: var(--bone);
+  margin-left: -0.04em;
+}
+
+.preloader__bar {
+  position: relative;
+  width: min(520px, 62vw);
+  height: 2px;
+  margin: var(--s4) 0;
+  background: var(--line);
+  overflow: hidden;
+}
+.preloader__fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--blood), var(--ember));
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.preloader__label {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-family: var(--font-label);
+  font-weight: 500;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+.preloader__mark { width: 16px; height: 16px; fill: none; stroke: var(--blood); stroke-width: 3; }
+
+body.is-preloading { overflow: hidden; }
+
+@keyframes preloader-failsafe { to { opacity: 0; visibility: hidden; } }
+
 /* ---------- Nav ---------- */
 
 .nav {
@@ -200,12 +273,23 @@ p { text-wrap: pretty; }
   transition: background-color 0.3s var(--ease-out), border-color 0.3s var(--ease-out);
   border-bottom: 1px solid transparent;
 }
-.nav.is-solid {
+/* The frosted layer lives on a pseudo-element, not on .nav itself: a
+   backdrop-filter on .nav would make it the containing block for the fixed
+   mobile menu panel and squash that panel into the 72px bar. */
+.nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: rgba(5, 5, 7, 0.82);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
-  border-bottom-color: var(--line);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-out);
+  pointer-events: none;
 }
+.nav.is-solid::before { opacity: 1; }
+.nav.is-solid { border-bottom-color: var(--line); }
 
 .nav__inner {
   display: flex;
@@ -351,7 +435,6 @@ p { text-wrap: pretty; }
   object-fit: cover;
   object-position: 72% 50%;
   background: var(--void);
-  animation: hero-in 2.2s var(--ease-out) both;
 }
 
 .hero__shade {
@@ -371,11 +454,19 @@ p { text-wrap: pretty; }
   padding: calc(var(--nav-h) + var(--s6)) var(--gutter) clamp(var(--s6), 12vh, var(--s7));
 }
 
-.hero__meta {
+/* Meta line and the video toggle share one row: the toggle ends on the
+   content column's right edge (the nav toggle's edge) and centres on the text. */
+.hero__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
   margin-top: var(--s4);
+}
+
+.hero__meta {
   font-size: 0.9375rem;
   color: var(--ash);
-  animation: rise 0.9s var(--ease-out) 1.45s both;
 }
 
 .hero__title {
@@ -388,9 +479,7 @@ p { text-wrap: pretty; }
   margin-left: -0.04em;
 }
 .hero__line { display: block; overflow: hidden; padding-bottom: 0.04em; }
-.hero__line > span { display: block; animation: title-in 1.1s var(--ease-out) both; }
-.hero__line:nth-child(1) > span { animation-delay: 0.35s; }
-.hero__line:nth-child(2) > span { animation-delay: 0.5s; }
+.hero__line > span { display: block; }
 
 /* Signature slash: the blade stroke under the title */
 .hero__slash {
@@ -401,7 +490,6 @@ p { text-wrap: pretty; }
   background: linear-gradient(90deg, var(--blood), var(--ember) 60%, rgba(255, 84, 112, 0));
   transform-origin: left;
   transform: rotate(-4deg);
-  animation: slash 0.9s var(--ease-out) 1.05s both;
 }
 
 .hero__tagline {
@@ -409,7 +497,6 @@ p { text-wrap: pretty; }
   font-size: clamp(1.25rem, 2vw, 1.625rem);
   line-height: 1.35;
   color: var(--bone);
-  animation: rise 0.9s var(--ease-out) 1.2s both;
 }
 
 .hero__actions {
@@ -417,25 +504,32 @@ p { text-wrap: pretty; }
   flex-wrap: wrap;
   gap: var(--s3);
   margin-top: var(--s5);
-  animation: rise 0.9s var(--ease-out) 1.35s both;
 }
 
 /* Pause control for the looping background video (WCAG 2.2.2) */
 .hero__motion {
-  position: absolute;
-  right: var(--gutter);
-  bottom: var(--s5);
-  width: 44px; height: 44px;
+  flex: none;
   background: rgba(5, 5, 7, 0.45);
   color: var(--ash);
-  animation: rise 0.9s var(--ease-out) 1.6s both;
 }
+.hero__motion[hidden] { display: none; } /* .icon-btn's display would otherwise beat [hidden] */
 .hero__motion:hover { color: var(--bone); }
 .hero__motion svg { width: 18px; height: 18px; }
 .hero__motion-pause { stroke-width: 2; }
 .hero__motion-play { fill: currentColor; stroke: none; }
 .hero__motion[data-state="playing"] .hero__motion-play,
 .hero__motion[data-state="paused"] .hero__motion-pause { display: none; }
+
+/* Hero intro. It plays once the preloader lifts (html.is-ready). Without
+   JavaScript, or if the script fails, the hero simply shows in its final state. */
+.is-ready .hero__video { animation: hero-in 2.2s var(--ease-out) both; }
+.is-ready .hero__line:nth-child(1) > span { animation: title-in 1.1s var(--ease-out) 0.35s both; }
+.is-ready .hero__line:nth-child(2) > span { animation: title-in 1.1s var(--ease-out) 0.5s both; }
+.is-ready .hero__slash { animation: slash 0.9s var(--ease-out) 1.05s both; }
+.is-ready .hero__tagline { animation: rise 0.9s var(--ease-out) 1.2s both; }
+.is-ready .hero__actions { animation: rise 0.9s var(--ease-out) 1.35s both; }
+.is-ready .hero__meta { animation: rise 0.9s var(--ease-out) 1.45s both; }
+.is-ready .hero__motion { animation: rise 0.9s var(--ease-out) 1.6s both; }
 
 @keyframes hero-in { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
 @keyframes title-in { from { transform: translateY(105%); } to { transform: none; } }
@@ -449,13 +543,28 @@ p { text-wrap: pretty; }
     background:
       linear-gradient(0deg, var(--void) 0%, rgba(5, 5, 7, 0.82) 38%, rgba(5, 5, 7, 0.2) 66%, rgba(5, 5, 7, 0.5) 100%);
   }
-  .hero__motion { top: calc(var(--nav-h) + var(--s2)); bottom: auto; }
   .hero__actions .btn { flex: 1 1 auto; }
 }
 
 /* ---------- Sections ---------- */
 
-.section { padding-block: clamp(var(--s6), 11vw, var(--s8)); }
+.section {
+  --pad-top: clamp(var(--s6), 11vw, var(--s8));
+  padding-block: var(--pad-top);
+}
+
+/* Nav links land with --s6 between the nav and the heading, while the
+   section keeps its full padding for scroll rhythm. */
+.section,
+.footer { scroll-margin-top: calc(var(--s6) - var(--pad-top)); }
+
+/* On phones the section padding is already at its --s6 floor, so the rule
+   above trims nothing. Land closer to the nav there, except Story, which
+   keeps the extra air as its opening beat. */
+@media (max-width: 860px) {
+  .section:not(.story),
+  .footer { scroll-margin-top: calc(var(--s4) - var(--pad-top)); }
+}
 
 /* Story */
 .story__grid {
@@ -653,8 +762,9 @@ p { text-wrap: pretty; }
 /* ---------- Footer ---------- */
 
 .footer {
+  --pad-top: clamp(var(--s6), 10vw, var(--s8));
   position: relative;
-  padding: clamp(var(--s6), 10vw, var(--s8)) 0 var(--s5);
+  padding: var(--pad-top) 0 var(--s5);
   border-top: 1px solid var(--line);
   background:
     radial-gradient(50% 60% at 10% 100%, rgba(225, 29, 72, 0.14), transparent 70%);
@@ -750,10 +860,16 @@ dialog::backdrop {
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
-dialog[open] { animation: dialog-in 0.35s var(--ease-out); }
-dialog[open]::backdrop { animation: fade-in 0.35s var(--ease-out); }
-@keyframes dialog-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+/* Enter: the backdrop dims first, then the frame rises and settles.
+   Exit is shorter and accelerates away, so closing feels light. */
+dialog[open] { animation: dialog-in 0.6s var(--ease-settle) 0.06s both; }
+dialog[open]::backdrop { animation: fade-in 0.45s ease-out both; }
+dialog.is-closing { animation: dialog-out 0.24s var(--ease-exit) both; }
+dialog.is-closing::backdrop { animation: fade-out 0.24s ease-in both; }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(20px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes dialog-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px) scale(0.985); } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
 
 body.is-locked { overflow: hidden; }
 
