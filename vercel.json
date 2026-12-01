@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "",
-  "buildCommand": "rm -rf dist && mkdir dist && cp -R index.html styles.css main.js assets dist/",
+  "buildCommand": "rm -rf dist && mkdir dist && cp -R index.html styles.css main.js assets dist/ && rm -f dist/assets/video/hero-final.mkv",
   "outputDirectory": "dist",
   "headers": [
     {
