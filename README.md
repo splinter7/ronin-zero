@@ -31,3 +31,18 @@ Built. All five pipeline phases have run. To view it, serve the folder (for exam
 - `assets/img/`: the hero poster and gallery stills, cropped and graded from the key art
 - `assets/video/`: the hero loop (WebM, with an MP4 fallback) and a placeholder trailer
 - `assets/fonts/`: self-hosted Barlow Condensed, Barlow and JetBrains Mono (SIL OFL)
+
+## Deploy to Vercel
+
+`vercel.json` holds the whole setup, so no dashboard settings are needed. Import the GitHub repo in Vercel. The project settings it reads are:
+
+- **No framework and no install step.** There is no `package.json`.
+- **Build:** copies only `index.html`, `styles.css`, `main.js` and `assets/` into `dist/`, which is the output directory. The skills, pipeline docs and `design-system/` in the repo root are never published.
+- **Headers:**
+  - a strict Content-Security-Policy, where everything is same-origin
+  - `nosniff`, a referrer policy and a permissions policy
+  - one-week caching for `assets/` and one-hour caching for the CSS and JS
+
+When you add a new top-level file the page needs, add it to `buildCommand` in `vercel.json`. Otherwise it won't be deployed.
+
+To deploy from the command line instead, run `npx vercel` for a preview or `npx vercel --prod` for production.
