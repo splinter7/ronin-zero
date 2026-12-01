@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ronin Zero — One blade. No masters.</title>
+  <meta name="description" content="Ronin Zero is a single-player action game. A masterless swordsman cuts through the rain-soaked city of Kurogane. Coming 2027.">
+  <meta name="theme-color" content="#050507">
+  <meta name="color-scheme" content="dark">
+  <link rel="preload" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/img/hero-poster.webp" as="image" type="image/webp" fetchpriority="high">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050507'/%3E%3Cpath d='M5 26 27 6' stroke='%23E11D48' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="nav" data-nav>
+    <div class="nav__inner">
+      <a class="nav__brand" href="#top" aria-label="Ronin Zero, back to top" translate="no">
+        <svg class="nav__mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 26 27 6"/></svg>
+        <span>Ronin Zero</span>
+      </a>
+
+      <nav class="nav__menu" id="site-menu" aria-label="Sections">
+        <ul class="nav__links">
+          <li><a href="#story" data-navlink>Story</a></li>
+          <li><a href="#features" data-navlink>Features</a></li>
+          <li><a href="#gallery" data-navlink>Gallery</a></li>
+          <li><a href="#community" data-navlink>Community</a></li>
+        </ul>
+        <button class="btn btn--ghost nav__trailer" type="button" data-trailer-open>Watch trailer</button>
+      </nav>
+
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="site-menu" data-nav-toggle>
+        <span class="visually-hidden" data-nav-toggle-label>Open menu</span>
+        <span class="nav__toggle-bar" aria-hidden="true"></span>
+        <span class="nav__toggle-bar" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero__media" data-parallax>
+        <video class="hero__video" muted loop playsinline preload="none" poster="assets/img/hero-poster.webp" width="832" height="408" aria-hidden="true" data-hero-video>
+          <source src="assets/video/hero-loop.webm" type="video/webm">
+          <source src="assets/video/hero-loop.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="hero__shade" aria-hidden="true"></div>
+
+      <div class="hero__content">
+        <h1 class="hero__title" id="hero-title" translate="no">
+          <span class="hero__line"><span>Ronin</span></span>
+          <span class="hero__line"><span>Zero</span></span>
+        </h1>
+        <span class="hero__slash" aria-hidden="true"></span>
+        <p class="hero__tagline">One blade. One city.<br> No masters left to serve.</p>
+        <div class="hero__actions">
+          <button class="btn btn--primary" type="button" data-trailer-open>
+            <svg class="btn__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>
+            Watch trailer
+          </button>
+          <a class="btn btn--ghost" href="#story">Enter Kurogane</a>
+        </div>
+        <p class="hero__meta">Single-player action, coming 2027 to PC and console.</p>
+      </div>
+
+      <button class="icon-btn hero__motion" type="button" data-state="playing" hidden data-hero-toggle>
+        <span class="visually-hidden">Pause background video</span>
+        <svg class="hero__motion-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+        <svg class="hero__motion-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>
+      </button>
+    </section>
+
+    <!-- Introduction -->
+    <section class="section story" id="story" aria-labelledby="story-title">
+      <div class="container story__grid">
+        <h2 class="section__title story__title" id="story-title">The last oath in Kurogane</h2>
+        <div class="story__body">
+          <p class="lead">Kurogane never sleeps and never forgets. The clans that rule it traded their honor for neon and silence. You are the Ronin: a sword without a master, cut loose on the night your house burned.</p>
+          <p>Ronin Zero is a single-player action game about precision. Every fight ends in a few strikes, every rooftop leads somewhere, and the rain keeps every footstep honest. There is no level grind and no loot treadmill. There is you, the blade, and the people who betrayed you.</p>
+        </div>
+        <dl class="facts">
+          <div class="facts__item"><dt>Genre</dt><dd>Action, stealth</dd></div>
+          <div class="facts__item"><dt>Players</dt><dd>Single-player</dd></div>
+          <div class="facts__item"><dt>Platforms</dt><dd>PC and console</dd></div>
+          <div class="facts__item"><dt>Release</dt><dd>2027</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section features" id="features" aria-labelledby="features-title">
+      <div class="container features__grid">
+        <div class="features__visual">
+          <img src="assets/img/still-towers.webp" width="640" height="896" loading="lazy" decoding="async" alt="Red neon towers of Kurogane seen through heavy rain, with the Ronin's sword hilt in the foreground.">
+        </div>
+        <div class="features__content">
+          <h2 class="section__title" id="features-title">How the Ronin fights</h2>
+          <ul class="feature-list">
+            <li class="feature">
+              <h3 class="feature__title">One cut, one life</h3>
+              <p>Duels are lethal on both sides. Read a stance, wait for the opening and end it in a single draw. Your enemies play by the same rules you do.</p>
+            </li>
+            <li class="feature">
+              <h3 class="feature__title">A city with no walls</h3>
+              <p>Kurogane is a vertical maze of rooftops, rail lines and flooded streets. Climb it, drop through it and slip across it without a single loading screen.</p>
+            </li>
+            <li class="feature">
+              <h3 class="feature__title">The rain remembers</h3>
+              <p>Storms roll through and change every encounter. Water carries sound, puddles show your reflection, and lightning shows you where they hide.</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gallery -->
+    <section class="section gallery" id="gallery" aria-labelledby="gallery-title">
+      <div class="container">
+        <div class="gallery__head">
+          <h2 class="section__title" id="gallery-title">Scenes from Kurogane</h2>
+          <p class="gallery__hint">Select a scene to view it full screen.</p>
+        </div>
+        <ul class="gallery__grid" data-gallery>
+          <li class="tile tile--hero">
+            <button class="tile__btn" type="button" data-index="0">
+              <img src="assets/img/still-blade.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The Ronin crouched low, sword drawn along the rooftop edge, red city light behind him.">
+              <span class="tile__caption">Ash Market rooftops</span>
+            </button>
+          </li>
+          <li class="tile tile--side">
+            <button class="tile__btn" type="button" data-index="1">
+              <img src="assets/img/still-mask.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Close-up of the Ronin's masked face, eyes hidden under dark wet hair.">
+              <span class="tile__caption">The Ronin</span>
+            </button>
+          </li>
+          <li class="tile tile--side">
+            <button class="tile__btn" type="button" data-index="2">
+              <img src="assets/img/still-noir.webp" width="1280" height="640" loading="lazy" decoding="async" alt="A black-and-white view of the Ronin in silhouette against the skyline during a blackout.">
+              <span class="tile__caption">Blackout district</span>
+            </button>
+          </li>
+          <li class="tile tile--wide">
+            <button class="tile__btn" type="button" data-index="3">
+              <img src="assets/img/still-mist.webp" width="1400" height="550" loading="lazy" decoding="async" alt="Red mist rolling across a flooded rooftop toward the Ronin's outstretched hand.">
+              <span class="tile__caption">Red tide on the roofs</span>
+            </button>
+          </li>
+          <li class="tile tile--end">
+            <button class="tile__btn" type="button" data-index="4">
+              <img src="assets/img/still-skyline.webp" width="1280" height="722" loading="lazy" decoding="async" alt="The blue skyline of Kurogane seen through falling rain.">
+              <span class="tile__caption">Kurogane from the rail line</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer" id="community" aria-labelledby="community-title">
+    <div class="container">
+      <div class="footer__top">
+        <h2 class="footer__title" id="community-title">Follow the blade</h2>
+        <p class="footer__copy">Development logs, early footage and playtest invites go out to the community first.</p>
+      </div>
+      <ul class="social" aria-label="Ronin Zero on social media">
+        <li><a href="https://discord.com" target="_blank" rel="noopener noreferrer">Discord <span class="visually-hidden">(opens in a new tab)</span></a></li>
+        <li><a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer">YouTube <span class="visually-hidden">(opens in a new tab)</span></a></li>
+        <li><a href="https://x.com" target="_blank" rel="noopener noreferrer">X <span class="visually-hidden">(opens in a new tab)</span></a></li>
+        <li><a href="https://www.twitch.tv" target="_blank" rel="noopener noreferrer">Twitch <span class="visually-hidden">(opens in a new tab)</span></a></li>
+        <li><a href="https://bsky.app" target="_blank" rel="noopener noreferrer">Bluesky <span class="visually-hidden">(opens in a new tab)</span></a></li>
+      </ul>
+      <div class="footer__base">
+        <p>Ronin Zero is a fictional game. All artwork shown is concept&nbsp;art.</p>
+        <a href="#top">Back to top</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Trailer modal -->
+  <dialog class="modal" id="trailer" aria-labelledby="trailer-title" data-trailer>
+    <div class="modal__frame">
+      <div class="modal__bar">
+        <h2 class="modal__title" id="trailer-title">Ronin Zero: announcement trailer</h2>
+        <button class="icon-btn" type="button" data-trailer-close aria-label="Close trailer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+        </button>
+      </div>
+      <div class="modal__video">
+        <video controls playsinline preload="none" data-poster="assets/video/trailer-poster.webp" data-trailer-video>
+          <source data-src="assets/video/trailer-placeholder.webm" type="video/webm">
+          <source data-src="assets/video/trailer-placeholder.mp4" type="video/mp4">
+          Your browser can't play this video.
+        </video>
+      </div>
+      <p class="modal__note">Placeholder footage. The full trailer arrives with the reveal.</p>
+    </div>
+  </dialog>
+
+  <!-- Gallery lightbox -->
+  <dialog class="lightbox" id="lightbox" aria-label="Scene viewer" data-lightbox>
+    <figure class="lightbox__figure" data-lightbox-figure>
+            <figcaption class="lightbox__caption">
+        <span data-lightbox-caption></span>
+        <span class="lightbox__count" data-lightbox-count aria-live="polite"></span>
+      </figcaption>
+    </figure>
+    <button class="icon-btn lightbox__close" type="button" data-lightbox-close aria-label="Close viewer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+    </button>
+    <button class="icon-btn lightbox__nav lightbox__nav--prev" type="button" data-lightbox-prev aria-label="Previous scene">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg>
+    </button>
+    <button class="icon-btn lightbox__nav lightbox__nav--next" type="button" data-lightbox-next aria-label="Next scene">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg>
+    </button>
+  </dialog>
+
+  <script src="main.js" defer></script>
+</body>
+</html>

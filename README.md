@@ -25,4 +25,9 @@ The five skills are vendored in `.claude/skills/` (Claude Code) and `.agents/ski
 
 ## Status
 
-Repo and pipeline set up. The site has not been built yet.
+Built. All five pipeline phases have run. To view it, serve the folder (for example `python -m http.server`) and open `index.html`.
+
+- `index.html`, `styles.css`, `main.js`: the page, with no build step
+- `assets/img/`: the hero poster and gallery stills, cropped and graded from the key art
+- `assets/video/`: the hero loop (WebM, with an MP4 fallback) and a placeholder trailer
+- `assets/fonts/`: self-hosted Barlow Condensed, Barlow and JetBrains Mono (SIL OFL)
