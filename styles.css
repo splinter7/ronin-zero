@@ -41,6 +41,10 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* A deep link jumps while the preloader covers the page, instead of
+   smooth-scrolling in from the top after it lifts. */
+html.is-loading { scroll-behavior: auto; }
+
 body {
   margin: 0;
   background: var(--void);
