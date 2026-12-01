@@ -1,0 +1,6 @@
+---
+description: Run interface work through the five-phase UI pipeline and the persisted DESIGN.md
+alwaysApply: true
+---
+
+When the task builds or changes a web interface, follow `.cursor/skills/ui-pipeline/SKILL.md` before writing UI code. Read `DESIGN.md` first. If its `status` is `established`, reuse it. Do not open a second design direction, and do not regenerate the design system unless the user asks.
