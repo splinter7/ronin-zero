@@ -334,6 +334,9 @@ def run_checks():
         ctx, pg = new_page(b, 360, 740, mobile=True, reduced=True)
         pg.screenshot(path=f"{OUT}/small-reduced-hero.png")
         check("No horizontal overflow at 360", "360-reduced", no_overflow(pg))
+        hm = pg.evaluate("""(() => ({tag: getComputedStyle(document.querySelector('.hero__tagline')).display,
+            top: document.querySelector('.hero__title').getBoundingClientRect().top, vh: innerHeight}))()""")
+        check("Phone hero: tagline shown, copy leaves the top of the video clear", "360-reduced", hm["tag"] != "none" and hm["top"] > hm["vh"] * 0.4, str(hm))
         op = pg.evaluate("getComputedStyle(document.querySelector('.hero__tagline')).opacity")
         tile_op = pg.evaluate("getComputedStyle(document.querySelector('.tile')).opacity")
         check("Reduced motion: content visible without animation", "360-reduced", op == "1" and tile_op == "1", f"tagline={op} tile={tile_op}")
